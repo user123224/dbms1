@@ -1,0 +1,277 @@
+*******************************************************
+1)CREATE TABLE Department (
+    Dept_ID INT PRIMARY KEY,
+    Dept_Name VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Student (
+    Student_ID INT PRIMARY KEY,
+    Student_Name VARCHAR(50) NOT NULL,
+    Email VARCHAR(100) UNIQUE,
+    Age INT,
+    Dept_ID INT,
+    FOREIGN KEY (Dept_ID) REFERENCES Department(Dept_ID)
+);
+
+CREATE TABLE Course (
+    Course_ID INT PRIMARY KEY,
+    Course_Name VARCHAR(50) NOT NULL,
+    Credits INT CHECK (Credits > 0),
+    Dept_ID INT,
+    FOREIGN KEY (Dept_ID) REFERENCES Department(Dept_ID)
+);
+
+CREATE TABLE Enrollments (
+    Enrollment_ID INT PRIMARY KEY,
+    Student_ID INT,
+    Course_Name VARCHAR(50),
+    Semester VARCHAR(20),
+    FOREIGN KEY (Student_ID) REFERENCES Student(Student_ID)
+);
+SHOW TABLES;
+ALTER TABLE Student ADD Phone_No VARCHAR(15) UNIQUE;
+DESC Student;
+ALTER TABLE Department ADD Location VARCHAR(50);
+DESC Department;
+RENAME TABLE Course TO Branch;
+SHOW TABLES;
+ALTER TABLE Student MODIFY Age INT CHECK (Age >= 18);
+DESC Student;
+ALTER TABLE Enrollments MODIFY Semester VARCHAR(20) NOT NULL;
+DESC Enrollments;
+( insert values)
+INSERT INTO Department VALUES (1,'CSE','Block A'),(2,'ECE','Block B'),(3,'MECH','Block C'),(4,'CIVIL','Block D'),(5,'IT','Block E');
+
+INSERT INTO Student VALUES 
+(101,'Alice','alice@mail.com',20,1,'9876543210'),
+(102,'Bob','bob@mail.com',22,2,'8765432109'),
+(103,'Charlie','charlie@mail.com',19,3,'7654321098'),
+(104,'David','david@mail.com',21,4,'6543210987'),
+(105,'Eva','eva@mail.com',23,5,'5432109876');
+
+INSERT INTO Branch VALUES 
+(201,'DBMS',4,1),
+(202,'Networks',3,2),
+(203,'Thermodynamics',4,3),
+(204,'Structures',3,4),
+(205,'WebTech',4,5);
+
+INSERT INTO Enrollments VALUES 
+(301,101,'DBMS','Sem1'),
+(302,102,'Networks','Sem2'),
+(303,103,'Thermodynamics','Sem1'),
+(304,104,'Structures','Sem2'),
+(305,105,'WebTech','Sem1');
+SELECT * FROM Student;
+SELECT * FROM Department;
+SELECT * FROM Branch;
+SELECT * FROM Enrollments;
+DELETE FROM Branch;
+SELECT * FROM Branch;
+DROP TABLE Department;
+SHOW TABLES;
+******************************************
+2)CREATE TABLE Student_Result (
+    stud_id INT PRIMARY KEY,
+    stud_name VARCHAR(50) NOT NULL,
+    subject VARCHAR(50) NOT NULL,
+    Marks INT CHECK (Marks >= 0),
+    Department VARCHAR(50) NOT NULL
+);
+SHOW TABLES;
+DESC Student_Result;
+INSERT INTO Student_Result VALUES
+(1,'Alice','DBMS',85,'CSE'),
+(2,'Bob','Networks',78,'ECE'),
+(3,'Charlie','DBMS',92,'CSE'),
+(4,'David','Thermodynamics',67,'MECH'),
+(5,'Eva','DBMS',88,'CSE');
+SELECT * FROM Student_Result;
+SELECT Department, COUNT(*) AS Num_Students
+FROM Student_Result
+GROUP BY Department;
+SELECT subject, AVG(Marks) AS Avg_Marks
+FROM Student_Result
+GROUP BY subject;
+SELECT Department, AVG(Marks) AS Avg_Marks
+FROM Student_Result
+GROUP BY Department
+HAVING AVG(Marks) > 80;
+SELECT subject, COUNT(*) AS Num_Students
+FROM Student_Result
+GROUP BY subject
+HAVING COUNT(*) > 2;
+
+********************************************
+3)-- Step 1: Create tables with constraints
+CREATE TABLE Department (
+    Dept_ID INT PRIMARY KEY,
+    Dept_Name VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Student (
+    Student_ID INT PRIMARY KEY,
+    Student_Name VARCHAR(50) NOT NULL,
+    Email VARCHAR(100) UNIQUE NOT NULL,
+    Age INT CHECK (Age >= 18),
+    Dept_ID INT,
+    FOREIGN KEY (Dept_ID) REFERENCES Department(Dept_ID)
+);
+
+CREATE TABLE Course (
+    Course_ID INT PRIMARY KEY,
+    Course_Name VARCHAR(50) NOT NULL,
+    Credits INT CHECK (Credits > 0),
+    Dept_ID INT,
+    FOREIGN KEY (Dept_ID) REFERENCES Department(Dept_ID)
+);
+
+CREATE TABLE Enrollments (
+    Enrollment_ID INT PRIMARY KEY,
+    Student_ID INT,
+    Course_Name VARCHAR(50) NOT NULL,
+    Semester VARCHAR(20) NOT NULL,
+    FOREIGN KEY (Student_ID) REFERENCES Student(Student_ID)
+);
+
+-- Check structure
+SHOW TABLES;
+DESC Student;
+DESC Department;
+DESC Course;
+DESC Enrollments;
+
+-- Step 2: Create a view to display all student names, emails, and Dept_ID
+CREATE VIEW StudentView AS
+SELECT Student_Name, Email, Dept_ID
+FROM Student;
+
+-- Check view
+SELECT * FROM StudentView;
+
+-- Step 3: Create a view to display students whose age > 20
+CREATE VIEW StudentAbove20 AS
+SELECT Student_Name, Age, Dept_ID
+FROM Student
+WHERE Age > 20;
+
+-- Check view
+SELECT * FROM StudentAbove20;
+
+-- Step 4: Create a view to display Course_Name and Credits
+CREATE VIEW CourseView AS
+SELECT Course_Name, Credits
+FROM Course;
+
+-- Check view
+SELECT * FROM CourseView;
+
+-- Step 5: Retrieve data from all views
+SELECT * FROM StudentView;
+SELECT * FROM StudentAbove20;
+SELECT * FROM CourseView;
+
+-- Step 6: Update email in Student table through view
+UPDATE StudentView
+SET Email = 'newalice@mail.com'
+WHERE Student_Name = 'Alice';
+
+-- Check before and after
+SELECT * FROM StudentView;
+SELECT * FROM Student;
+
+-- Step 7: Delete one record from Student table using view
+DELETE FROM StudentView
+WHERE Student_Name = 'Bob';
+
+-- Check before and after
+SELECT * FROM StudentView;
+SELECT * FROM Student;
+*************************************************************
+-- Step 1: Create Employees2 table
+CREATE TABLE Employees2 (
+    emp_id INT PRIMARY KEY,
+    emp_name VARCHAR(50) NOT NULL,
+    salary DECIMAL(10,2) NOT NULL
+);
+
+-- Check table structure
+SHOW TABLES;
+DESC Employees2;
+
+-- Step 2: Trigger to validate salary BEFORE INSERT
+DELIMITER $$
+
+CREATE TRIGGER validate_salary_insert
+BEFORE INSERT ON Employees2
+FOR EACH ROW
+BEGIN
+    IF NEW.salary <= 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Invalid salary: must be greater than 0';
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Step 3: Trigger to validate salary BEFORE UPDATE
+DELIMITER $$
+
+CREATE TRIGGER validate_salary_update
+BEFORE UPDATE ON Employees2
+FOR EACH ROW
+BEGIN
+    IF NEW.salary <= 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Invalid salary update: must be greater than 0';
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Step 4: Trigger to prevent deleting employees with high salary (> 50000)
+DELIMITER $$
+
+CREATE TRIGGER prevent_high_salary_delete
+BEFORE DELETE ON Employees2
+FOR EACH ROW
+BEGIN
+    IF OLD.salary > 50000 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Cannot delete employee with high salary';
+    END IF;
+END$$
+
+DELIMITER ;
+
+-- Step 5: Test the triggers
+
+-- Insert valid employee
+INSERT INTO Employees2 VALUES (1,'Alice',50000);
+SELECT * FROM Employees2;  -- Before: empty, After: Alice added
+
+-- Insert invalid employee (salary <= 0)
+INSERT INTO Employees2 VALUES (2,'Bob',-1000);  -- Should throw error
+
+-- Update salary to valid value
+UPDATE Employees2 SET salary = 60000 WHERE emp_id = 1;
+SELECT * FROM Employees2;  -- Before: Alice salary 50000, After: 60000
+
+-- Update salary to invalid value
+UPDATE Employees2 SET salary = -500 WHERE emp_id = 1;  -- Should throw error
+
+-- Try deleting high salary employee
+DELETE FROM Employees2 WHERE emp_id = 1;  -- Should throw error
+
+-- Insert another employee with lower salary
+INSERT INTO Employees2 VALUES (3,'Charlie',40000);
+SELECT * FROM Employees2;  -- Before: Alice only, After: Alice + Charlie
+
+-- Delete lower salary employee
+DELETE FROM Employees2 WHERE emp_id = 3;
+SELECT * FROM Employees2;  -- Before: Alice + Charlie, After: Alice only
+
+
+
+
+
